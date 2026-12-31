@@ -6,7 +6,12 @@
 .box button:disabled { opacity: .7; cursor: wait; }
 .status { margin-top: .75rem; color: var(--accent); }
 .error { color: #a12428; }
-.workspace { width: min(100% - 2rem, 72rem); margin: 4rem auto; }
+.dashboardHeader, .previewBar { width: min(100% - 2rem, 72rem); margin: 1.5rem auto; }
+.dashboardHeader h1 { margin-block: .55rem; font-size: clamp(1.9rem, 5vw, 3rem); }
+.dashboardHeader > p { margin-block: .45rem; overflow-wrap: anywhere; }
+.previewBar { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; justify-content: space-between; padding: 1rem; border: 1px solid var(--line); background: var(--surface); }
+.previewBar h2 { font-size: 1.25rem; }
+.workspace { width: min(100% - 2rem, 72rem); margin: 1.5rem auto 4rem; }
 .workspace > h2 { margin-block: .8rem .25rem; font-size: 1.25rem; }
 .workspace > p { margin-block: .25rem .85rem; overflow-wrap: anywhere; }
 .editor { --editor-border: var(--line); --editor-muted: var(--muted); margin-top: 1.5rem; background: #fff; border: 1px solid var(--editor-border); border-radius: 1.35rem; box-shadow: 0 14px 44px #102d4912; }

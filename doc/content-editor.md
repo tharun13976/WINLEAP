@@ -9,11 +9,17 @@
 
 ## 2. Create, edit, publish, or delete
 
-1. Visit `/admin` and sign in with an approved Google account. You’ll see the same content visitors see. Choose **Manage content** next to **Newsletter** (inside **Menu** on mobile) to jump to the editor, then choose **Content type**. The public homepage does not show this shortcut. Events, recaps, newsletters, confirmed invitees and social links can have multiple entries. Meet formats and roadmap use one entry per named page slot.
+1. Visit `/admin` and sign in with an approved Google account. The dashboard opens directly to **Manage content**. Choose **Content type** to begin. Events, recaps, newsletters, confirmed invitees and social links can have multiple entries. Meet formats and roadmap use one entry per named page slot.
 2. Enter the required fields. For events, recaps, and newsletters, optionally choose published topics. Dates are display text; include the year. Cards do not automatically expire or move to the archive. Add a valid HTTPS URL only for a real destination. For an approved meeting photo or handout, use **Images & files** below. An older recap may still use a developer-managed `/meetings/` path.
 3. **Save draft** stores a private record. Select it from the list to edit it, then choose **Publish**. Reload `/` in a different browser profile and verify its text, links, search and industry filters. The public home reads current published records at request time; already-open pages need reloading. No sample records are copied automatically.
 4. To update live content, open the published record, make changes and choose **Publish**. **Unpublish and save draft** takes the entry off the public site; the editor does not keep a separate live version while you edit a private revision. Unpublishing a page slot restores its built-in text.
 5. Use **Delete entry → Confirm deletion** only when you intend to permanently remove it. For reversible removal, unpublish it instead. Confirm consent before publishing identifiable people or photos.
+
+### Preview before publishing
+
+- **Preview changes** displays the current entry, including unsaved edits, in the real homepage layout. It validates the entry, then shows it alongside published content without saving, publishing, or showing other drafts. For a live entry, this lets you review changes without taking the published version down.
+- **Preview published site** shows the published records from the loaded content list. Use **Refresh** first if another admin recently changed content. **Back to editor** preserves your form and returns focus to the preview button.
+- Live previews are inside the signed-in dashboard, not shareable public links. Draft media uses the existing authenticated media endpoint; demo media stays in the browser. Search and filters in this preview do not put terms in the URL.
 
 ### Manage topics
 
@@ -70,6 +76,6 @@ Every operation verifies the approved admin session on the server. Writes must o
 
 Set `WINLEAP_TEST_VIEW=true` in `.env.local` and run `npm run dev` (bind to `127.0.0.1` for local-only access). Open `/admin/demo` directly or choose **Open admin sandbox** on `/`. No Firebase account is needed. **Manage content** opens the same editor used by live admin, and **Return to public view** opens the unchanged homepage.
 
-1. Create a draft and confirm it is absent from the sandbox visitor preview. Publish it and confirm it appears on the same page. Try changing a homepage slot, uploading a small cover and attachment, then reloading the same URL. Published content and files should still appear. Unpublish or delete the entry and check that it disappears. Verify `/` was never changed.
+1. Enter a draft and choose **Preview changes** before saving. Return to the editor and confirm your fields are intact. Save the draft; it should be absent from **Preview published site**. Publish it in the sandbox and confirm it appears in that preview. Try changing a page slot or uploading a small cover and attachment, then reload and reopen the published preview. Unpublish or delete the entry and check it disappears. Verify `/` was never changed.
 2. **Show sample data** switches to a separate workspace seeded with fictional listings. Switching back restores the workspace without samples. Entries and uploaded files are kept in IndexedDB for this browser profile and origin (hostname and port); they are not shared, backed up, or sent to Firebase. Clear this origin’s site data to erase both workspaces and their uploaded files. Use fictional or non-sensitive data only.
 3. For release, build and run with `npm run build` and `npm start`; `/admin/demo` returns 404 even if the test flag is set. Confirm `/admin` still requires Firebase sign-in, then run the live staging checklist above. No sandbox entries are copied to the live CMS.

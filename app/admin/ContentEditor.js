@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { contentTypes } from '../lib/contentSchema.mjs';
 import { contentTopics } from '../lib/publicContent.mjs';
+import { editorPreview } from '../lib/editorPreview.mjs';
+import CommunityView from '../components/CommunityView';
 import { editableDefaults } from '../data/editorDefaults';
 import { mediaTypes } from '../lib/contentMedia.mjs';
 import MediaFields, { adminMediaUrl, uploadMedia } from './MediaFields';
@@ -44,6 +46,26 @@ export default function ContentEditor({ api = request, uploadsEnabled = true, up
   const [statusFilter, setStatusFilter] = useState('all');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const editorHeading = useRef(null);
+  const [preview, setPreview] = useState(null);
+  const previewHeading = useRef(null);
+  const previewTrigger = useRef(null);
+
+  useEffect(() => {
+    if (preview) previewHeading.current?.focus();
+    else previewTrigger.current?.focus();
+  }, [preview]);
+
+  function openPreview(event, edit = false) {
+    const result = editorPreview(records, edit ? form : null);
+    if (result.error) {
+      setError(result.error);
+      editorHeading.current?.focus();
+      return;
+    }
+    previewTrigger.current = event.currentTarget;
+    setError('');
+    setPreview({ ...result, edit });
+  }
   const definition = contentTypes[type];
   const topics = contentTopics(records ?? []);
   const savedEntries = records?.filter((record) => record.type === type) ?? [];
@@ -130,7 +152,8 @@ export default function ContentEditor({ api = request, uploadsEnabled = true, up
     finally { setPending(''); }
   }
 
-  return (
+  return <>
+    <main className={styles.workspace} hidden={Boolean(preview)}>
     <section className={styles.editor} aria-labelledby="content-editor-title">
       <header className={styles.editorHeader}>
         <div>
@@ -138,7 +161,10 @@ export default function ContentEditor({ api = request, uploadsEnabled = true, up
           <h2 id="content-editor-title">Manage content</h2>
           <p className={styles.muted}>Find an existing entry or create something new.</p>
         </div>
-        <button type="button" className={styles.secondary} disabled={busy} onClick={() => act('GET')}>{listError ? 'Retry' : 'Refresh'}</button>
+        <div className={styles.actions}>
+          <button type="button" className={styles.secondary} disabled={busy || !records || Boolean(listError)} onClick={(event) => openPreview(event)}>Preview published site</button>
+          <button type="button" className={styles.secondary} disabled={busy} onClick={() => act('GET')}>{listError ? 'Retry' : 'Refresh'}</button>
+        </div>
       </header>
       {listError && <p role="alert" className={styles.alert}>Could not load the content list: {listError}{records && ' The previous list is shown for reference. Retry to resume editing.'}</p>}
       <fieldset disabled={busy} className={styles.editorControls}>
@@ -205,6 +231,7 @@ export default function ContentEditor({ api = request, uploadsEnabled = true, up
             <div className={styles.formFooter}>
               <p>{form.status === 'published' ? 'Saving as a draft will remove this entry from the public site.' : 'Drafts stay private. Publish when the entry is ready for visitors.'}</p>
               <div className={styles.actions}>
+                <button className={styles.secondary} type="button" onClick={(event) => openPreview(event, true)}>Preview changes</button>
                 <button className={styles.secondary} type="submit" value="draft">{form.status === 'published' ? 'Unpublish and save draft' : 'Save draft'}</button>
                 <button className={styles.primary} type="submit" value="published">{form.status === 'published' ? 'Update published entry' : 'Publish'}</button>
                 {form.id && !confirmDelete && <button className={styles.danger} type="button" onClick={() => setConfirmDelete(true)}>Delete entry</button>}
@@ -219,5 +246,17 @@ export default function ContentEditor({ api = request, uploadsEnabled = true, up
         </div>
       </fieldset>
     </section>
-  );
+    </main>
+    {preview && <>
+      <section className={styles.previewBar} aria-labelledby="preview-title">
+        <div>
+          <h2 id="preview-title" ref={previewHeading} tabIndex={-1}>{preview.edit ? 'Preview changes' : 'Published site preview'}</h2>
+          <p>{preview.edit ? 'Only this entry is previewed with your changes. Nothing has been saved or published.' : 'This preview shows published entries only.'}</p>
+        </div>
+        <button type="button" className={styles.secondary} onClick={() => setPreview(null)}>Back to editor</button>
+      </section>
+      <CommunityView content={preview.content} privatePreview resolveMedia={(_entry, kind, id, name) => mediaSource(id, kind === 'attachment' ? name : undefined)} />
+      <div className={styles.previewBar}><button type="button" className={styles.secondary} onClick={() => setPreview(null)}>Back to editor</button></div>
+    </>}
+  </>;
 }

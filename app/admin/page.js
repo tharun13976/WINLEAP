@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import Link from 'next/link';
-import CommunityHome from '../components/CommunityHome';
+import { testViewEnabled } from '../components/TestViewBar';
 import { adminConfig, SESSION_COOKIE, verifyAdminSession } from '../lib/firebaseAdmin';
 import AdminActions from './AdminActions';
 import ContentEditor from './ContentEditor';
@@ -27,16 +27,15 @@ export default async function AdminPage() {
 
   if (user) {
     const editing = cmsEnabled();
-    return <CommunityHome management={(
-      <section className={styles.workspace} aria-labelledby="admin-status">
+    return <>
+      <header className={styles.dashboardHeader}>
         <Link className="text-link" href="/">← Public view</Link>
-        <h2 id="admin-status">WINLEAP admin</h2>
+        <h1>WINLEAP admin</h1>
         <p>Signed in as {user.email || 'an authorized administrator'}.</p>
-        {!editing && <p>The content editor is disabled. Enable Firestore and configure the CMS to begin editing.</p>}
         <AdminActions mode="signout" />
-        {editing && <ContentEditor uploadsEnabled={mediaEnabled()} />}
-      </section>
-    )} />;
+      </header>
+      {editing ? <ContentEditor uploadsEnabled={mediaEnabled()} /> : <main className={styles.workspace}><p>The content editor is disabled. Enable Firestore and configure the CMS to begin editing.</p></main>}
+    </>;
   }
 
   return (
@@ -54,6 +53,7 @@ export default async function AdminPage() {
           <AdminActions mode="signin" config={webConfig} />
         </>}
       </section>
+      {testViewEnabled() && <Link className="text-link" href="/admin/demo">Try the admin sandbox</Link>}
     </main>
   );
 }

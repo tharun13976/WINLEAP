@@ -37,9 +37,9 @@ function ContentCard({ entry, industries, index, focusCard }) {
   );
 }
 
-export default function CommunityExplorer({ groups, industries, unavailable }) {
+export default function CommunityExplorer({ groups, industries, unavailable, syncUrl = true }) {
   const params = useSearchParams();
-  const [filter, setFilter] = useState(() => readExplorerState(params, industries));
+  const [filter, setFilter] = useState(() => syncUrl ? readExplorerState(params, industries) : { topic: 'all', query: '' });
   const { query } = filter;
   const topic = industries.some(({ id }) => id === filter.topic) ? filter.topic : 'all';
   const filterKey = JSON.stringify([topic, query]);
@@ -55,18 +55,19 @@ export default function CommunityExplorer({ groups, industries, unavailable }) {
   const limits = pages.filterKey === filterKey ? pages.limits : {};
 
   useEffect(() => {
+    if (!syncUrl) return;
     function restore() {
       setFilter(readExplorerState(new URLSearchParams(window.location.search), industries));
       setPages({ filterKey: '', limits: {} });
     }
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
-  }, [industries]);
+  }, [industries, syncUrl]);
 
   function update(next, method = 'replaceState') {
     setFilter(next);
     setPages({ filterKey: JSON.stringify([next.topic, next.query]), limits: {} });
-    window.history[method](null, '', explorerUrl(window.location.href, next));
+    if (syncUrl) window.history[method](null, '', explorerUrl(window.location.href, next));
   }
 
   function reset() {

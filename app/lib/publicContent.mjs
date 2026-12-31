@@ -44,7 +44,7 @@ export function applyPublicContent(defaults, { mode, records }, resolveMedia = (
         intro: copy[`${type}Intro`],
         entries: items(type).map(({ id, data: { imagePath, imageAlt, cover, attachment, ...data } }) => {
           const coverUrl = cover && resolveMedia(id, 'cover', cover.id);
-          const attachmentUrl = attachment && resolveMedia(id, 'attachment', attachment.id);
+          const attachmentUrl = attachment && resolveMedia(id, 'attachment', attachment.id, attachment.name);
           return {
             ...data, id, motif, theme, industries: (data.industries ?? []).filter((topic) => visibleTopicIds.has(topic)),
             ...(coverUrl ? { image: { src: coverUrl, alt: cover.alt } } : imagePath ? { image: { src: imagePath, alt: imageAlt } } : {}),

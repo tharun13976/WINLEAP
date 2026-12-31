@@ -2,18 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const links = [
-  ['Community', '#community'],
-  ['Formats', '#formats'],
-  ['Meets', '#explore'],
-  ['Newsletter', '#newsletter'],
-];
+const trackedSections = new Set(['community', 'formats', 'explore', 'events', 'past-meets', 'newsletter', 'roadmap', 'honour-wall', 'manage-content']);
 
-const trackedSections = new Set([...links.map(([, href]) => href.slice(1)), 'events', 'past-meets', 'roadmap', 'honour-wall', 'manage-content']);
-
-export default function SiteHeader({ canManage = false }) {
+export default function SiteHeader({ canManage = false, hasHonourees = false }) {
+  const groups = [
+    ['Community', [['About WINLEAP', '#community'], ['One-year outlook', '#roadmap'], ...(hasHonourees ? [['Wall of honour', '#honour-wall']] : [])]],
+    ['Meets', [['Meet formats', '#formats'], ['Upcoming meets', '#events'], ['Past meets', '#past-meets']]],
+    ['Explore', [['Browse content', '#explore'], ['Newsletter', '#newsletter']]],
+  ];
+  const utilities = [['Upcoming meets', '#events'], ['Newsletter', '#newsletter'], ...(canManage ? [['Manage content', '#manage-content']] : [])];
   const header = useRef(null);
-  const menu = useRef(null);
   const [active, setActive] = useState('');
 
   useEffect(() => {
@@ -58,34 +56,60 @@ export default function SiteHeader({ canManage = false }) {
       if (frame !== null) window.cancelAnimationFrame(frame);
     };
   }, []);
-  const currentLink = active === '#past-meets' ? '#explore' : active;
+  useEffect(() => {
+    function dismiss(event) {
+      for (const disclosure of header.current?.querySelectorAll('details[open]') ?? []) {
+        if (!disclosure.contains(event.target)) disclosure.open = false;
+      }
+    }
 
-  function closeMenu(event) {
-    menu.current.open = false;
-    if (event.detail === 0) document.getElementById(event.currentTarget.hash.slice(1))?.focus();
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, []);
+
+  function followLink(event) {
+    const target = event.currentTarget.hash;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const disclosure = event.currentTarget.closest('details');
+    if (disclosure) disclosure.open = false;
+    if (disclosure || target === '#community-search') {
+      document.getElementById(target.slice(1))?.focus({ preventScroll: true });
+    }
+  }
+
+  function closeOnEscape(event) {
+    if (event.key !== 'Escape' || !event.currentTarget.open) return;
+    event.currentTarget.open = false;
+    event.currentTarget.querySelector('summary').focus();
+  }
+
+  function navLink([text, href]) {
+    return <a key={href} href={href} aria-current={active === href ? 'location' : undefined} onClick={followLink}>{text}</a>;
   }
 
   return (
     <header className="site-header" ref={header}>
       <a className="skip-link" href="#main-content">Skip to content</a>
+      <div className="utility-bar">
+        <nav className="wrap utility-nav" aria-label="Quick links">{utilities.map(navLink)}</nav>
+      </div>
       <div className="wrap header-inner">
         <a className="wordmark" href="#top"><span className="brand-mark" aria-hidden="true">✳</span> WINLEAP<span className="wordmark-dot">.</span></a>
         <nav className="desktop-nav" aria-label="Main navigation">
-          {links.map(([text, href]) => <a key={href} href={href} aria-current={currentLink === href ? 'location' : undefined}>{text}</a>)}
-          {canManage && <a href="#manage-content" aria-current={active === '#manage-content' ? 'location' : undefined}>Manage content</a>}
+          {groups.map(([label, children]) => (
+            <details className="nav-group" name="winleap-nav" key={label} onKeyDown={closeOnEscape}>
+              <summary data-current={children.some(([, href]) => href === active) || undefined}>{label}</summary>
+              <div className="nav-panel">{children.map(navLink)}</div>
+            </details>
+          ))}
+          {navLink(['Search', '#community-search'])}
         </nav>
-        <a className="button button-dark header-cta" href="#events" aria-current={active === '#events' ? 'location' : undefined}>Upcoming meets <span aria-hidden="true">↗</span></a>
-        <details className="mobile-menu" ref={menu} onKeyDown={(event) => {
-          if (event.key === 'Escape' && menu.current.open) {
-            menu.current.open = false;
-            menu.current.querySelector('summary').focus();
-          }
-        }}>
+        <details className="mobile-menu" onKeyDown={closeOnEscape}>
           <summary>Menu</summary>
           <nav aria-label="Mobile navigation">
-            {links.map(([text, href]) => <a key={href} href={href} aria-current={currentLink === href ? 'location' : undefined} onClick={closeMenu}>{text}</a>)}
-            <a href="#events" aria-current={active === '#events' ? 'location' : undefined} onClick={closeMenu}>Upcoming meets</a>
-            {canManage && <a href="#manage-content" aria-current={active === '#manage-content' ? 'location' : undefined} onClick={closeMenu}>Manage content</a>}
+            {groups.map(([label, children]) => <div className="mobile-nav-group" key={label}><p>{label}</p>{children.map(navLink)}</div>)}
+            {navLink(['Search', '#community-search'])}
+            {canManage && navLink(['Manage content', '#manage-content'])}
           </nav>
         </details>
       </div>

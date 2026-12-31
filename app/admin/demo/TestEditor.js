@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import CommunityView from '../../components/CommunityView';
 import { matchesMedia, maxMediaBytes, mediaTypes, safeFileName } from '../../lib/contentMedia.mjs';
 import { eventGroups } from '../../data/community';
 import ContentEditor from '../ContentEditor';
@@ -84,11 +83,14 @@ export default function TestEditor({ showSamples, banner }) {
   }
 
   const mediaSource = (id) => workspace.current?.urls.get(id);
-  return <CommunityView banner={banner} content={{ mode: 'published', records: records ?? [] }} resolveMedia={(_entry, _kind, id) => mediaSource(id)} management={(
-    <section className={styles.workspace} aria-labelledby="demo-admin-title">
-      <h2 id="demo-admin-title">WINLEAP development sandbox</h2>
-      <p>Drafts and files stay in this browser. Publishing updates this page’s visitor preview, not the real homepage. Sample mode has a separate workspace. Use <Link className="text-link" href="/admin">live admin</Link> for real publishing.</p>
-      {error ? <p role="alert">{error}</p> : records === null ? <p role="status">Loading sandbox…</p> : <ContentEditor api={api} upload={upload} mediaSource={mediaSource} publishedNotice="Published to this sandbox preview. The public site is unchanged." />}
-    </section>
-  )} />;
+  return <>
+    {banner}
+    <header className={styles.dashboardHeader}>
+      <h1>WINLEAP development sandbox</h1>
+      <p>Entries and files stay in this browser. Publishing updates only the sandbox. Sample mode has a separate workspace. Use <Link className="text-link" href="/admin">live admin</Link> for real publishing.</p>
+    </header>
+    {error || records === null ? <main className={styles.workspace}>
+      {error ? <p role="alert">{error}</p> : <p role="status">Loading sandbox…</p>}
+    </main> : <ContentEditor api={api} upload={upload} mediaSource={mediaSource} publishedNotice="Published in the sandbox. Choose Preview published site to see it. The public site is unchanged." />}
+  </>;
 }
