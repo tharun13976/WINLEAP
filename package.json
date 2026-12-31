@@ -11,6 +11,7 @@
     "node": ">=26.15.1 <27"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
     "firebase": "^13.5.1",
     "firebase-admin": "^14.7.0",
     "next": "16.5.3",

@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Run from your own clone's root if it lives somewhere else. Use the version in `.node-version`. `$PWD` must be the project directory for `.node/bin` to work. Open the URL printed by Next.js (normally `http://localhost:3000`). If the port changes, match `APP_ORIGIN` to the actual browser origin for admin. Run `npm run build` before handing off changes, then `npm start` to preview the production build. The admin route needs a Next.js Node server; static export does not support it.
+Run from your own clone's root if it lives somewhere else. If an older checkout reports package integrity errors or cannot load `@google-cloud/firestore` after installation, run `npm ci` from the updated lockfile before retrying the build. Use the version in `.node-version`. `$PWD` must be the project directory for `.node/bin` to work. Open the URL printed by Next.js (normally `http://localhost:3000`). If the port changes, match `APP_ORIGIN` to the actual browser origin for admin. Run `npm run build` before handing off changes, then `npm start` to preview the production build. The admin route needs a Next.js Node server; static export does not support it.
 
 ### IDE preview hot reload
 
@@ -29,6 +29,12 @@ Run from your own clone's root if it lives somewhere else. Use the version in `.
 | Fictional preview cards, guests, social labels | `app/data/preview.js` |
 | Preview meeting illustration | `public/preview/meeting-sketch.svg` |
 | Admin UI, session endpoint, policy | `app/admin/`, `app/api/admin/session/`, `app/lib/` |
+
+## Public design system
+
+The Next.js layout bundles the variable Manrope font locally, with system fallbacks. `app/globals.css` holds the shared navy, teal, slate and neutral tokens used by the homepage and admin. The hero illustration responds to the pointer on fine-pointer devices; the mobile menu, meet formats and topic selections provide short animations. Meet formats open one at a time in browsers that support grouped `details`. Motion is decorative and respects reduced-motion preferences; touch and keyboard users can use every control without the pointer effect. The styling is also used in the admin sandbox’s visitor preview; the editor keeps its own form layout. CMS copy, content and sample-data settings are unchanged.
+
+To verify, check `/` at about 360, 768 and 1440 pixels, with and without sample data. Try the mobile menu (including Escape), skip link, meet-format accordions, topic filters and search by keyboard. Check for clipping at 200% zoom, visible focus in both light and dark sections, and no decorative motion when reduced motion is enabled. Open `/admin/demo` with test view enabled to verify the preview and editor at narrow and wide widths.
 
 ## Publish content from the admin UI
 

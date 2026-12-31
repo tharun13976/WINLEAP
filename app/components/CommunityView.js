@@ -21,17 +21,19 @@ export default function CommunityView({ banner, management, content, resolveMedi
       <SiteHeader canManage={Boolean(management)} />
       <main id="main-content" tabIndex={-1}>
         <ScrollReveal rootId="main-content" />
-        <section className="wrap hero" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <p className="eyebrow hero-label"><span aria-hidden="true">✳</span> {copy.eyebrow}</p>
-            <h1 id="hero-title">{copy.heroTitle}<br /><em>{copy.heroAccent}</em></h1>
-            <p className="hero-intro">{copy.heroIntro}</p>
-            <div className="hero-actions">
-              <a className="button button-dark" href="#events">{copy.eventsAction} <span aria-hidden="true">↗</span></a>
-              <a className="text-link" href="#community">{copy.communityAction} <span aria-hidden="true">↓</span></a>
+        <section className="hero-band" aria-labelledby="hero-title">
+          <div className="wrap hero">
+            <div className="hero-copy">
+              <p className="eyebrow hero-label"><span aria-hidden="true">✳</span> {copy.eyebrow}</p>
+              <h1 id="hero-title">{copy.heroTitle} <em>{copy.heroAccent}</em></h1>
+              <p className="hero-intro">{copy.heroIntro}</p>
+              <div className="hero-actions">
+                <a className="button button-dark" href="#events">{copy.eventsAction} <span aria-hidden="true">↗</span></a>
+                <a className="text-link" href="#community">{copy.communityAction} <span aria-hidden="true">↓</span></a>
+              </div>
             </div>
+            <CommunityArt />
           </div>
-          <CommunityArt />
         </section>
 
         {industries.length > 0 && <div className="industry-band">
