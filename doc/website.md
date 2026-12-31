@@ -36,6 +36,14 @@ The Next.js layout bundles the variable Manrope font locally, with system fallba
 
 To verify, check `/` at about 360, 768 and 1440 pixels, with and without sample data. Try the mobile menu (including Escape), skip link, meet-format accordions, topic filters and search by keyboard. Check for clipping at 200% zoom, visible focus in both light and dark sections, and no decorative motion when reduced motion is enabled. Open `/admin/demo` with test view enabled to verify the preview and editor at narrow and wide widths.
 
+## Featured meet and listings
+
+The homepage starts with a compact hero, then the featured meet when one is available, community, meet formats, listings, roadmap, and the wall of honour when names are available. The featured meet is the first entry in the upcoming list, not the closest calendar date: CMS dates are display text. Opt-in sample data can show a clearly labelled sample meet. The closing panel links to upcoming meets and any published social destinations.
+
+Search and topic selection use `q` and `topic` in the URL; copying the address or refreshing preserves those filters and does not change the sample setting. Listings initially show six entries per section. **Show more** reveals the next six, while search always covers the full list. Empty categories share one notice, and old links such as `#events` and `#newsletter` still lead to their results or the notice. On phones, swipe the topic row or use Tab to reach topics off-screen.
+
+To verify, open the normal homepage and the sample preview. Check that an empty homepage has no featured meet or wall of honour, that expanding one list does not expand the others, and that a search finds entries beyond the first six. Copy a filtered URL into a new tab and try a no-match search followed by **Reset filters**. Check the navigation and sandbox at 360, 768, and 1440 px.
+
 ## Publish content from the admin UI
 
 Use the [content editor guide](content-editor.md) to enable Firestore and manage drafts and published entries from `/admin`. When enabled, Firestore replaces the file-based listings; the built-in homepage copy is still used for slots without a published override.

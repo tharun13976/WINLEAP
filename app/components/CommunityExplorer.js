@@ -1,7 +1,9 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { filterEntries } from '../data/filterEntries.mjs';
+import { explorerUrl, PAGE_SIZE, readExplorerState } from '../data/explorerState.mjs';
 import SectionHeading from './SectionHeading';
 
 function EntryArt({ motif, theme }) {
@@ -16,9 +18,9 @@ function EntryArt({ motif, theme }) {
   );
 }
 
-function ContentCard({ entry, industries, index }) {
+function ContentCard({ entry, industries, index, focusCard }) {
   return (
-    <article className="content-card" data-scroll-reveal="card" data-reveal-order={index}>
+    <article ref={focusCard} tabIndex={-1} className="content-card" data-scroll-reveal="card" data-reveal-order={index}>
       {entry.image ? <img className="entry-photo" src={entry.image.src} alt={entry.image.alt} loading="lazy" width="640" height="360" /> : <EntryArt motif={entry.motif} theme={entry.theme} />}
       <div className="card-body">
         <p className="card-meta">{entry.format}{entry.sample && <span className="sample-label">Sample</span>}</p>
@@ -35,55 +37,97 @@ function ContentCard({ entry, industries, index }) {
   );
 }
 
-export default function CommunityExplorer({ groups, industries }) {
-  const [active, setActive] = useState('all');
-  const [query, setQuery] = useState('');
+export default function CommunityExplorer({ groups, industries, unavailable }) {
+  const params = useSearchParams();
+  const [filter, setFilter] = useState(() => readExplorerState(params, industries));
+  const { query } = filter;
+  const topic = industries.some(({ id }) => id === filter.topic) ? filter.topic : 'all';
+  const filterKey = JSON.stringify([topic, query]);
+  const [pages, setPages] = useState({ filterKey, limits: {} });
   const search = useRef(null);
-  const visible = filterEntries(groups, industries, active, query);
+  const pendingFocus = useRef(null);
+  const matched = filterEntries(groups, industries, topic, query);
+  const visible = matched.filter(({ entries }) => entries.length > 0);
+  const skipped = matched.filter(({ entries }) => entries.length === 0);
   const count = visible.reduce((total, group) => total + group.entries.length, 0);
-  const activeLabel = industries.find(({ id }) => id === active)?.label;
-  const hasQuery = Boolean(query.trim());
+  const activeLabel = industries.find(({ id }) => id === topic)?.label;
+  const filtering = topic !== 'all' || Boolean(query.trim());
+  const limits = pages.filterKey === filterKey ? pages.limits : {};
+
+  useEffect(() => {
+    function restore() {
+      setFilter(readExplorerState(new URLSearchParams(window.location.search), industries));
+      setPages({ filterKey: '', limits: {} });
+    }
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, [industries]);
+
+  function update(next, method = 'replaceState') {
+    setFilter(next);
+    setPages({ filterKey: JSON.stringify([next.topic, next.query]), limits: {} });
+    window.history[method](null, '', explorerUrl(window.location.href, next));
+  }
 
   function reset() {
-    setActive('all');
-    setQuery('');
+    update({ topic: 'all', query: '' }, 'pushState');
     search.current?.focus();
   }
 
+  function showMore(id, shown) {
+    pendingFocus.current = { id, index: shown };
+    setPages({ filterKey, limits: { ...limits, [id]: shown + PAGE_SIZE } });
+  }
+
   return (
-    <div className="explorer">
+    <section className="explorer" id="explore" tabIndex={-1} aria-labelledby="explorer-title">
       <div className="wrap filter-panel">
         <div className="filter-heading">
-          <h2>{industries.length ? 'Explore by topic' : 'Explore community content'}</h2>
-          <p>Search events, recaps, and newsletter issues{industries.length ? ', then narrow the results by topic.' : '.'}</p>
+          <h2 id="explorer-title">Explore community content</h2>
+          <p>Find upcoming meets, past recaps, and newsletter issues.</p>
         </div>
         <div className="explorer-search" role="search" aria-label="Community content">
           <label htmlFor="community-search">Search community content</label>
           <div className="search-actions">
-            <input ref={search} id="community-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by title, topic, or keyword" />
-            <button type="button" className="button" onClick={reset} disabled={active === 'all' && !query}>Reset filters</button>
+            <input ref={search} id="community-search" type="search" value={query} onChange={(event) => update({ topic, query: event.target.value })} placeholder="Search by title, topic, or keyword" />
+            <button type="button" className="button" onClick={reset} disabled={topic === 'all' && !query}>Reset filters</button>
           </div>
         </div>
         {industries.length > 0 && <div className="filter-buttons" role="group" aria-label="Filter content by topic">
           {[{ id: 'all', label: 'All topics' }, ...industries].map(({ id, label }) => (
-            <button type="button" key={id} aria-pressed={active === id} onClick={() => setActive(id)}><span className="filter-mark" aria-hidden="true">{active === id ? '✓' : '○'}</span>{label}</button>
+            <button type="button" key={id} aria-pressed={topic === id} onClick={() => topic !== id && update({ topic: id, query }, 'pushState')}><span className="filter-mark" aria-hidden="true">{topic === id ? '✓' : '○'}</span>{label}</button>
           ))}
         </div>}
-        <p className="result-count" role="status">{count} {count === 1 ? 'item' : 'items'}{hasQuery ? ` matching “${query.trim()}”` : ''}{activeLabel ? ` in ${activeLabel}` : ''}.{count === 0 && (hasQuery || activeLabel ? ' Try another search or reset the filters.' : ' No content has been listed here yet.')}</p>
-        <nav className="result-jumps" aria-label="Jump to results">
+        <p className="result-count" role="status">{count > 0 ? `${count} ${count === 1 ? 'item' : 'items'}${activeLabel ? ` in ${activeLabel}` : ''}.` : ''}</p>
+        {visible.length > 0 && <nav className="result-jumps" aria-label="Jump to results">
           {visible.map(({ id, title, entries }) => <a href={`#${id}`} key={id}>{title} <span>({entries.length})</span></a>)}
-        </nav>
+        </nav>}
       </div>
-      {visible.map((group) => (
-        <section key={group.id} id={group.id} tabIndex={-1} className="wrap section archive-section" aria-labelledby={`${group.id}-title`}>
-          <SectionHeading number={group.number} label={group.label} title={group.title} intro={group.intro} id={`${group.id}-title`} />
-          {group.entries.length ? (
-            <div className="card-grid">
-              {group.entries.map((entry, index) => <ContentCard key={entry.id} entry={entry} industries={industries} index={index} />)}
+      {skipped.length > 0 && (
+        <div className="wrap explorer-empty">
+          {skipped.map(({ id }) => <span className="result-anchor" tabIndex={-1} id={id} key={id} role="group" aria-labelledby="listings-notice" />)}
+          <p id="listings-notice" role={count === 0 ? 'status' : undefined}>{unavailable ? 'Published listings are temporarily unavailable. Please try again later.' : filtering ? (count ? 'Other sections have no matches for these filters.' : 'No matches. Try another search or reset the filters.') : count ? 'More meets, recaps, and newsletter issues will appear here as they’re published.' : 'No meets, recaps, or newsletter issues are listed yet.'}</p>
+          {filtering && !unavailable ? <button type="button" className="button" onClick={reset}>Reset filters <span aria-hidden="true">↺</span></button> : <div className="empty-links"><a href="#formats">Explore meet formats</a><a href="#community">Get to know WINLEAP</a></div>}
+        </div>
+      )}
+      {visible.map((group) => {
+        const shown = limits[group.id] ?? PAGE_SIZE;
+        return (
+          <section key={group.id} id={group.id} tabIndex={-1} className="wrap section archive-section" aria-labelledby={`${group.id}-title`}>
+            <SectionHeading number={group.number} label={group.label} title={group.title} intro={group.intro} id={`${group.id}-title`} />
+            <div className="card-grid" id={`${group.id}-cards`}>
+              {group.entries.slice(0, shown).map((entry, index) => <ContentCard key={entry.id} entry={entry} industries={industries} index={index % PAGE_SIZE} focusCard={(node) => {
+                const pending = pendingFocus.current;
+                if (node && pending?.id === group.id && pending.index === index) {
+                  pendingFocus.current = null;
+                  node.focus();
+                }
+              }} />)}
             </div>
-          ) : <p className="empty-state" data-scroll-reveal>{hasQuery ? 'No matching results in this section. Try a different word or reset the filters.' : group.empty}</p>}
-        </section>
-      ))}
-    </div>
+            {shown < group.entries.length && <button type="button" className="button show-more" onClick={() => showMore(group.id, shown)} aria-controls={`${group.id}-cards`} aria-label={`Show more: ${group.title}`}>Show more <span aria-hidden="true">↓</span></button>}
+          </section>
+        );
+      })}
+    </section>
   );
 }

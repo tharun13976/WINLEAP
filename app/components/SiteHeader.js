@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 
 const links = [
-  ['The community', '#community'],
-  ['Meet formats', '#formats'],
-  ['Upcoming meets', '#events'],
-  ['Past meets', '#past-meets'],
+  ['Community', '#community'],
+  ['Formats', '#formats'],
+  ['Meets', '#explore'],
   ['Newsletter', '#newsletter'],
 ];
+
+const trackedSections = new Set([...links.map(([, href]) => href.slice(1)), 'events', 'past-meets', 'roadmap', 'honour-wall', 'manage-content']);
 
 export default function SiteHeader({ canManage = false }) {
   const header = useRef(null);
@@ -19,7 +20,6 @@ export default function SiteHeader({ canManage = false }) {
     const element = header.current;
     const main = document.getElementById('main-content');
     if (!element || !main) return;
-    const sections = main.querySelectorAll('section[id], #manage-content');
     let frame = null;
     let previous = '';
 
@@ -29,7 +29,8 @@ export default function SiteHeader({ canManage = false }) {
       const progress = range > 0 ? Math.max(0, Math.min(1, window.scrollY / range)) : 0;
       const marker = element.getBoundingClientRect().bottom + 36;
       let current = '';
-      for (const section of sections) {
+      for (const section of main.querySelectorAll('section[id], #manage-content')) {
+        if (!trackedSections.has(section.id)) continue;
         if (section.getBoundingClientRect().top > marker) break;
         current = `#${section.id}`;
       }
@@ -57,6 +58,8 @@ export default function SiteHeader({ canManage = false }) {
       if (frame !== null) window.cancelAnimationFrame(frame);
     };
   }, []);
+  const currentLink = active === '#past-meets' ? '#explore' : active;
+
   function closeMenu(event) {
     menu.current.open = false;
     if (event.detail === 0) document.getElementById(event.currentTarget.hash.slice(1))?.focus();
@@ -68,7 +71,7 @@ export default function SiteHeader({ canManage = false }) {
       <div className="wrap header-inner">
         <a className="wordmark" href="#top"><span className="brand-mark" aria-hidden="true">✳</span> WINLEAP<span className="wordmark-dot">.</span></a>
         <nav className="desktop-nav" aria-label="Main navigation">
-          {links.filter(([, href]) => href !== '#events').map(([text, href]) => <a key={href} href={href} aria-current={active === href ? 'location' : undefined}>{text}</a>)}
+          {links.map(([text, href]) => <a key={href} href={href} aria-current={currentLink === href ? 'location' : undefined}>{text}</a>)}
           {canManage && <a href="#manage-content" aria-current={active === '#manage-content' ? 'location' : undefined}>Manage content</a>}
         </nav>
         <a className="button button-dark header-cta" href="#events" aria-current={active === '#events' ? 'location' : undefined}>Upcoming meets <span aria-hidden="true">↗</span></a>
@@ -80,7 +83,8 @@ export default function SiteHeader({ canManage = false }) {
         }}>
           <summary>Menu</summary>
           <nav aria-label="Mobile navigation">
-            {links.map(([text, href]) => <a key={href} href={href} aria-current={active === href ? 'location' : undefined} onClick={closeMenu}>{text}</a>)}
+            {links.map(([text, href]) => <a key={href} href={href} aria-current={currentLink === href ? 'location' : undefined} onClick={closeMenu}>{text}</a>)}
+            <a href="#events" aria-current={active === '#events' ? 'location' : undefined} onClick={closeMenu}>Upcoming meets</a>
             {canManage && <a href="#manage-content" aria-current={active === '#manage-content' ? 'location' : undefined} onClick={closeMenu}>Manage content</a>}
           </nav>
         </details>

@@ -10,19 +10,19 @@ export const formats = [
 
 export const eventGroups = [
   {
-    id: 'events', number: '03', label: 'THE CALENDAR', title: 'Upcoming events',
+    id: 'events', number: '04', label: 'THE CALENDAR', title: 'Upcoming events',
     intro: 'A preview of the kinds of conversations we’d like to host. Dates and registration aren’t open yet.',
     empty: 'No upcoming events listed for this topic yet.',
     entries: previewEvents,
   },
   {
-    id: 'past-meets', number: '04', label: 'THE ARCHIVE', title: 'Past meets & snapshots',
+    id: 'past-meets', number: '05', label: 'THE ARCHIVE', title: 'Past meets & snapshots',
     intro: 'No past meetings have been published yet. These sample recaps show how the archive will look; the illustrations are not event photos.',
     empty: 'No past meet recaps listed for this topic yet.',
     entries: previewRecaps,
   },
   {
-    id: 'newsletter', number: '05', label: 'THE MONTHLY NOTE', title: 'The WINLEAP newsletter',
+    id: 'newsletter', number: '06', label: 'THE MONTHLY NOTE', title: 'The WINLEAP newsletter',
     intro: 'A planned monthly digest of questions from the room, useful reads, and what’s coming next. No mailing list is open yet.',
     empty: 'No newsletter issues listed for this topic yet.',
     entries: previewIssues,

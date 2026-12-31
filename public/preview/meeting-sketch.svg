@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
-  <defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0v30" fill="none" stroke="#211a2a" stroke-opacity=".13"/></pattern></defs>
-  <path fill="#e3d6ff" d="M0 0h640v360H0z"/><path fill="url(#grid)" d="M0 0h640v360H0z"/>
-  <g stroke="#211a2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="103" y="50" width="434" height="260" rx="110" fill="#d9f567"/>
-    <path d="m172 173 106-41 39 99-106 40z" fill="#fffaf2"/><path d="m196 181 69-26m-61 47 46-18m-37 38 58-22" fill="none"/>
-    <path d="m336 94 81 20-20 79-81-20z" fill="#ffd0be"/><path d="m374 192 67-13 13 66-67 13z" fill="#e3d6ff"/>
-    <circle cx="208" cy="107" r="24" fill="#fffaf2"/><circle cx="208" cy="107" r="15" fill="#b97858"/><path d="M232 104q27 0 14 14l-14 2" fill="none"/>
-    <circle cx="480" cy="215" r="21" fill="#fffaf2"/><circle cx="480" cy="215" r="13" fill="#b97858"/>
+  <defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0v30" fill="none" stroke="#112a40" stroke-opacity=".13"/></pattern></defs>
+  <path fill="#e2edf8" d="M0 0h640v360H0z"/><path fill="url(#grid)" d="M0 0h640v360H0z"/>
+  <g stroke="#112a40" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="103" y="50" width="434" height="260" rx="110" fill="#98ddca"/>
+    <path d="m172 173 106-41 39 99-106 40z" fill="#f7fbff"/><path d="m196 181 69-26m-61 47 46-18m-37 38 58-22" fill="none"/>
+    <path d="m336 94 81 20-20 79-81-20z" fill="#e5c7aa"/><path d="m374 192 67-13 13 66-67 13z" fill="#e2edf8"/>
+    <circle cx="208" cy="107" r="24" fill="#f7fbff"/><circle cx="208" cy="107" r="15" fill="#8f5f46"/><path d="M232 104q27 0 14 14l-14 2" fill="none"/>
+    <circle cx="480" cy="215" r="21" fill="#f7fbff"/><circle cx="480" cy="215" r="13" fill="#8f5f46"/>
     <path d="m450 102 20 41m-31-47 19 43M89 230v23m-12-12h24m450-135v23m-12-12h24" fill="none"/>
   </g>
-  <text x="22" y="333" fill="#211a2a" font-family="monospace" font-size="15">ILLUSTRATED SAMPLE SNAPSHOT</text>
+  <text x="22" y="333" fill="#112a40" font-family="monospace" font-size="15">ILLUSTRATED SAMPLE SNAPSHOT</text>
 </svg>

@@ -16,7 +16,7 @@ Work from top to bottom. Pick one task per  request. Check a box only after its 
 
 ## P1 — Finish the public site
 
-- [ ] **SITE-01 — Finish the design review.** Review the navy and teal theme on a touch device. Check that the hero spotlight is decorative, meet formats and topic filters work by keyboard, and reduced motion disables decorative effects. Review on a touch device and at 200% browser zoom before closing.
+- [ ] **SITE-01 — Finish the design review.** Review the meets-first homepage on a physical touch device. Check that the compact hero and featured meet are easy to reach, the topic row swipes, and keyboard users can reach the first newly shown card. Review on a touch device and at 200% browser zoom before closing.
 - [ ] **CONTENT-01 — Replace the fixtures.** Collect approved event dates, recaps, photos, newsletter issues, invitees, and social URLs; correct section intros. Done when no fictional entry is presented as real, actual links work, and every published photo has consent and alt text.
 - [ ] **RELEASE-01 — Prepare a staging deployment.** Use a Node-capable host with HTTPS, scoped environment variables, and an approved Firebase domain. Done when the public page and both admin account cases pass in staging. Obtain owner approval before deploying publicly.
 
