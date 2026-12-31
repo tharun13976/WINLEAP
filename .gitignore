@@ -1,0 +1,22 @@
+# Local dependencies, tooling and generated output
+/node_modules/
+/.node/
+/.next/
+/out/
+/cache/
+/coverage/
+/.zcode/
+*.log
+.DS_Store
+
+# Local environment and credentials
+.env
+.env.*
+!/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json

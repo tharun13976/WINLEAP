@@ -1,0 +1,66 @@
+body {
+    background-color: lightblue;
+    color: brown;
+}
+
+h1 {
+    color: red;
+}
+
+p {
+    color: green;
+}
+
+#result {
+    color: blue;
+}
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  text-align: center;
+}
+
+p {
+  text-align: center;
+}
+
+#guessInput {
+  display: block;
+  margin: 0 auto;
+  text-align: center;
+  margin-top: 10px;
+}
+
+#guessButton {
+  display: block;
+  margin: 0 auto;
+  margin-top: 10px;
+}
+
+#result {
+  text-align: center;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+ @keyframes blink-animation {
+     0% {
+         opacity: 1;
+     }
+
+     50% {
+         opacity: 0;
+     }
+
+     100% {
+         opacity: 1;
+     }
+ }
+
+ .blinking-text {
+     animation: blink-animation 1s infinite;
+ }
